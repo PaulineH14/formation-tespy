@@ -1,0 +1,82 @@
+from math import isclose
+
+from tespy.components import Pump, Sink, Source, Splitter, Condenser, SimpleHeatExchanger, Drum, CycleCloser,Valve, Merge 
+from tespy.connections import Connection, Ref
+from tespy.networks import Network
+from tespy.tools.helpers import TESPyNetworkError
+
+reseau = Network()
+
+#Composants
+pump = Pump("feed pump")
+tank = Drum("Conditioning tank")
+cond = Condenser("condenser")
+split = Splitter("splitter")
+source = Source("Air")
+sink = Sink("Air outlet")
+cycle_closer = CycleCloser("cycle closer")
+sg = SimpleHeatExchanger("Steam generator")
+op = Valve("orifice")
+split_bypass = Splitter("split bypass")
+merge_drum = Merge("merge avant le drum")#car le drum accepte que deux entrées
+vanne_retur = Valve("vanne retour bypass")
+sorti_tank_virtuel = Sink("sortie tank virtuel")
+
+#Connections
+sg_vers_splitbypass = Connection(sg, "out1", split_bypass, "in1", label="steam generator vers split by pass")
+splitbypass_vers_cond = Connection(split_bypass, "out1", cond, "in1", label="split bypass vers condenseur")
+splitbypass_vers_vanneretour = Connection(split_bypass, "out2", vanne_retur, "in1", label="split bypass vers vanne retour vapeur")
+vanneretour_vers_tank = Connection(vanne_retur, "out1", tank, "in1", label="vanne retour vers tank")
+cond_vers_merge = Connection(cond, "out1", merge_drum, "in1", label="condenseur vers merge")
+merge_vers_tank = Connection(merge_drum, "out1", tank, "in2", label="merge vers tank")
+tank_vers_pump = Connection(tank, "out1", pump, "in1", label="tank vers pompe")
+pump_vers_split = Connection(pump, "out1", split, "in1", label="pompe vers split")
+split_vers_closer = Connection(split, "out1", cycle_closer, "in1", label="split vers cycle closer")
+split_vers_op = Connection(split, "out2", op, "in1", label="split vers orifice")
+op_vers_merge = Connection(op, "out1", merge_drum, "in2", label="orifice vers merge")
+closer_vers_sg = Connection(cycle_closer, "out1", sg, "in1", label="cycle closer vers steam generator")
+tank_vers_sorti = Connection(tank, "out2", sorti_tank_virtuel, "in1", label="tank vers sortie tank virtuel")
+source_vers_cond = Connection(source, "out1", cond, "in2", label="source vers condenseur")
+cond_vers_sink = Connection(cond, "out2", sink, "in1", label="condenseur vers sink")
+
+#Ajouter les connections au réseau
+reseau.add_conns(sg_vers_splitbypass, splitbypass_vers_cond, splitbypass_vers_vanneretour, vanneretour_vers_tank, 
+                 cond_vers_merge, merge_vers_tank, tank_vers_pump, pump_vers_split, split_vers_closer, split_vers_op,
+                   op_vers_merge, closer_vers_sg, tank_vers_sorti, source_vers_cond, cond_vers_sink)
+
+#Définition des unités par défaut
+reseau.units.set_defaults(pressure="bar", temperature="degC", enthalpy="kJ / kg", mass_flow="kg / s", power="kW")
+
+#Données entrée
+rend_pump = 0.80
+puissance_th_sg = 1000 # [kW]
+pression_entree_sg = 150 # [bar]
+perte_charge_sg = 5 # [bar]
+temperature_entree_sg = 340 # [°C]
+temperature_sortie_sg = 450 # [°C]
+debit_massique_sg = None # [kg/s] calculer par équation de puissance
+fraction_debit_liquide = 0.20 # 
+fraction_debit_vapeur = 0.80 #
+pertes_charges_cond_eau = 0.5 # [bar]
+pertes_charges_cond_air = 0.1 # [bar]
+t_air_in = 25 # [°C]
+p_air_in = 1.01325 # [bar]
+t_air_out = 35 # [°C]
+diff_t_bas_cond = 300 # [°C] 
+qm_air = None # [kg/s]
+
+
+#Attribution des données aux composants et connections
+source_vers_cond.set_attr(fluid={"Air":1}, T=t_air_in, p=p_air_in)
+sg_vers_splitbypass.set_attr(fluid={"Water":1},T=temperature_sortie_sg)
+cond.set_attr(ttd_l=diff_t_bas_cond, dp2=pertes_charges_cond_air, subcooling=True)
+pump.set_attr(eta_s=rend_pump)
+closer_vers_sg.set_attr(T=temperature_entree_sg, p=pression_entree_sg)
+sg.set_attr(Q=puissance_th_sg, dp=perte_charge_sg)
+split_vers_op.set_attr(m=Ref(pump_vers_split, fraction_debit_liquide, 0.0))
+cond_vers_sink.set_attr(T=t_air_out)
+tank_vers_sorti.set_attr(m=0)
+
+reseau.check_topology() # permet de vérifier que le réseau est correctement défini
+reseau.solve("design")
+reseau.print_results()

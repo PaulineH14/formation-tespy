@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 362" role="img" aria-labelledby="title desc">
+  <title id="title">Schéma du cycle de Rankine refroidi par air</title>
+  <desc id="desc">CycleCloser, pompe, chaudière, turbine et condenseur forment la boucle d’eau W0 à W4. Le circuit d’air A1 à A2 traverse le condenseur.</desc>
+  <defs>
+    <marker id="water" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#006d77"/>
+    </marker>
+    <marker id="air" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#955316"/>
+    </marker>
+  </defs>
+  <rect width="880" height="362" rx="10" fill="#ffffff"/>
+  <g fill="#f3f8f8" stroke="#006d77" stroke-width="1.5">
+    <rect x="48" y="95" width="135" height="54" rx="6"/>
+    <rect x="248" y="95" width="135" height="54" rx="6"/>
+    <rect x="448" y="95" width="135" height="54" rx="6"/>
+    <rect x="648" y="95" width="135" height="54" rx="6"/>
+    <rect x="448" y="218" width="135" height="54" rx="6"/>
+  </g>
+  <g fill="#fff8ef" stroke="#955316" stroke-width="1.5">
+    <rect x="248" y="218" width="135" height="54" rx="6"/>
+    <rect x="448" y="305" width="135" height="44" rx="6"/>
+  </g>
+  <g fill="none" stroke="#006d77" stroke-width="2.4" marker-end="url(#water)">
+    <path d="M183 122H248"/>
+    <path d="M383 122H448"/>
+    <path d="M583 122H648"/>
+    <path d="M715 149V245H583"/>
+    <path d="M468 218V176H115V149"/>
+  </g>
+  <g fill="none" stroke="#955316" stroke-width="2.4" marker-end="url(#air)">
+    <path d="M383 245H448"/>
+    <path d="M515 272V305"/>
+  </g>
+  <g fill="none" stroke="#515a62" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#air)">
+    <path d="M515 60V95"/>
+  </g>
+  <g font-family="sans-serif" font-size="15" fill="#172f35" text-anchor="middle">
+    <text x="115" y="127">CycleCloser</text><text x="315" y="127">Pompe</text>
+    <text x="515" y="127">Chaudière</text><text x="715" y="127">Turbine</text>
+    <text x="515" y="250">Condenseur</text><text x="315" y="250">Air ambiant</text>
+    <text x="515" y="332">Rejet d’air</text>
+    <text x="515" y="50" fill="#515a62">Apport thermique externe</text>
+  </g>
+  <g font-family="sans-serif" font-size="14" fill="#006d77" text-anchor="middle">
+    <text x="215" y="111">W0</text><text x="415" y="111">W1</text><text x="615" y="111">W2</text>
+    <text x="666" y="235">W3</text><text x="280" y="167">W4</text>
+  </g>
+  <g font-family="sans-serif" font-size="14" fill="#955316">
+    <text x="405" y="235">A1</text><text x="526" y="293">A2</text>
+  </g>
+</svg>

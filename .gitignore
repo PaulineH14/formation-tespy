@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.py[cod]
+/outputs/
+/data/design/
+
+# Données et réglages locaux
+.venv-*/
+/.agents/
+/.aws/
+/.codex/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+
+# Paquets et archives générés
+/dist/
+/build/
+*.zip
